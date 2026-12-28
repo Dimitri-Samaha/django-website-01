@@ -23,12 +23,49 @@
             margin: 20px;
         }
     </style>
+
+    <style>
+        #prompt { font-size: 2rem; letter-spacing: .05em; }
+        #answer { margin: 20px; width: 300px; }
+        #result { font-size: 1.3rem; }
+    </style>
 {% endblock %}
 
 {% block body %}
 <h1 id="title">Typing test</h1>
-<form id="form" action="" method="post">
-    {% csrf_token %}
-    <input id="submit" type="submit">
-</form>
+<div class="text">
+    <p id="prompt"></p>
+    <input id="answer" class="form-control" autocomplete="off" autofocus>
+    <p id="progress"></p>
+    <p id="result"></p>
+    <a href="{% url 'speed_test:index' %}">back to speed tests</a>
+</div>
+{{ words|json_script:"words-data" }}
+<script>
+const words = JSON.parse(document.getElementById("words-data").textContent);
+const prompt_el = document.getElementById("prompt"), answer = document.getElementById("answer");
+let i = 0, start = null, typedChars = 0, correctChars = 0;
+function show() {
+    prompt_el.textContent = words[i];
+    document.getElementById("progress").textContent = `Word ${i + 1} of ${words.length}`;
+}
+answer.addEventListener("keydown", e => {
+    if (start === null) start = performance.now();
+    if (e.key !== "Enter") return;
+    const typed = answer.value.trim(), target = words[i];
+    typedChars += Math.max(typed.length, target.length);
+    for (let k = 0; k < target.length; k++) if (typed[k] === target[k]) correctChars++;
+    answer.value = "";
+    i++;
+    if (i === words.length) {
+        const minutes = (performance.now() - start) / 60000;
+        const wpm = Math.round((correctChars / 5) / minutes);
+        const acc = Math.round(100 * correctChars / typedChars);
+        answer.disabled = true;
+        prompt_el.textContent = "Done";
+        document.getElementById("result").textContent = `${wpm} WPM, ${acc}% accuracy`;
+    } else show();
+});
+show();
+</script>
 {% endblock %}

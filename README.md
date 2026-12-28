@@ -6,7 +6,7 @@ A multi app Django site bundling a login and registration system with a few smal
 - **`home`**: user registration, login, logout, and a landing menu (Django's built in auth system).
 - **`madlibs`**: a Mad Libs word game page.
 - **`RockPaperScissors`**: a rock paper scissors web game. Its logic lives in `RockPaperScissors/game_logic.py`, kept local to this app rather than imported from the separate `console_games/game_hub` project.
-- **`speed_test`**: a scaffold for a typing and equation speed test (routes and templates exist, but the timing logic itself isn't wired up yet).
+- **`speed_test`**: a typing speed test (10 random words, WPM and accuracy) and a timed linear equation solver (10 equations, score and time), both checked in the browser.
 
 ## Tech stack
 Python, Django, and SQLite (the default development database).

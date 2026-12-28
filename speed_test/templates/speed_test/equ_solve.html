@@ -1,0 +1,71 @@
+{% extends 'speed_test/layout.html' %}
+
+{% block head %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+    <style>
+        body {
+            background-color: rgb(27, 37, 39);
+        }
+        #title {
+            color: rgb(208, 255, 0);
+            text-align: center;
+            margin-top: 10px;
+        }
+        #form {
+            margin: 20px;
+        }
+        #submit {
+            margin-left: 20px;
+            margin-top: 20px;
+        }
+        .text {
+            color:rgb(208, 255, 0);
+            margin: 20px;
+        }
+    </style>
+
+    <style>
+        #prompt { font-size: 2rem; letter-spacing: .05em; }
+        #answer { margin: 20px; width: 300px; }
+        #result { font-size: 1.3rem; }
+    </style>
+{% endblock %}
+
+{% block body %}
+<h1 id="title">Equation test</h1>
+<div class="text">
+    <p id="prompt"></p>
+    <input id="answer" class="form-control" type="number" autocomplete="off" autofocus>
+    <p id="progress"></p>
+    <p id="result"></p>
+    <a href="{% url 'speed_test:index' %}">back to speed tests</a>
+</div>
+{{ equations|json_script:"eq-data" }}
+<script>
+const eqs = JSON.parse(document.getElementById("eq-data").textContent);
+const prompt_el = document.getElementById("prompt"), answer = document.getElementById("answer");
+let i = 0, start = null, right = 0;
+function fmt(e) {
+    const b = e.b === 0 ? "" : (e.b > 0 ? ` + ${e.b}` : ` - ${-e.b}`);
+    return `Solve for x: ${e.a}x${b} = ${e.c}`;
+}
+function show() {
+    prompt_el.textContent = fmt(eqs[i]);
+    document.getElementById("progress").textContent = `Equation ${i + 1} of ${eqs.length}`;
+}
+answer.addEventListener("keydown", e => {
+    if (start === null) start = performance.now();
+    if (e.key !== "Enter" || answer.value === "") return;
+    if (Number(answer.value) === eqs[i].x) right++;
+    answer.value = "";
+    i++;
+    if (i === eqs.length) {
+        const seconds = ((performance.now() - start) / 1000).toFixed(1);
+        answer.disabled = true;
+        prompt_el.textContent = "Done";
+        document.getElementById("result").textContent = `${right}/${eqs.length} correct in ${seconds}s`;
+    } else show();
+});
+show();
+</script>
+{% endblock %}
